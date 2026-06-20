@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Android OS Simulation</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Status Bar (Πάνω μπάρα) */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Αρχική Οθόνη με Εφαρμογές */
+        .home-screen {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 20px;
+            flex-grow: 1;
+            align-content: flex-start;
+        }
+
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .app-icon img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+
+        .app-icon img:active {
+            transform: scale(0.9);
+        }
+
+        .app-icon span {
+            font-size: 12px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        /* Παράθυρο Εφαρμογής (Όταν ανοίγει) */
+        .app-window {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+        }
+
+        .app-header {
+            background: #333;
+            color: white;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-back {
+            background: #ff4757;
+            border: none;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .app-content {
+            flex-grow: 1;
+            border: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Navigation Bar (Κάτω κουμπιά) */
+        .nav-bar {
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+        }
+
+        .nav-btn {
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .nav-btn.square { border-radius: 4px; }
+        .nav-btn.triangle {
+            width: 0; height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 20px solid white;
+            border-radius: 0;
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+        <div id="time">12:00</div>
+        <div>🔋 100%</div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div class="home-screen">
+        <!-- Play Store -->
+        <div class="app-icon" onclick="openApp('Play Store', 'https://play.google.com/store')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Google_Play_Arrow_2022.svg" alt="Play Store">
+            <span>Play Store</span>
+        </div>
+
+        <!-- YouTube -->
+        <div class="app-icon" onclick="openApp('YouTube', 'https://www.youtube.com/embed')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/ef/Youtube_logo.svg" alt="YouTube">
+            <span>YouTube</span>
+        </div>
+
+        <!-- Google Search -->
+        <div class="app-icon" onclick="openApp('Google', 'https://www.google.com/search?igu=1')">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google">
+            <span>Google</span>
+        </div>
+    </div>
+
+    <!-- NATIVE APP WINDOW -->
+    <div id="appWindow" class="app-window">
+        <div class="app-header">
+            <span id="appTitle">Εφαρμογή</span>
+            <button class="btn-back" onclick="closeApp()">Πίσω</button>
+        </div>
+        <iframe id="appFrame" class="app-content" src=""></iframe>
+    </div>
+
+    <!-- NAVIGATION BAR -->
+    <div class="nav-bar">
+        <div class="nav-btn triangle" onclick="closeApp()"></div>
+        <div class="nav-btn" onclick="closeApp()"></div>
+        <div class="nav-btn square"></div>
+    </div>
+
+    <script>
+        // Ενημέρωση ώρας στην πάνω μπάρα
+        function updateTime() {
+            const now = new Date();
+            let hours = now.getHours().toString().padStart(2, '0');
+            let minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('time').innerText = `${hours}:${minutes}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Λειτουργία ανοίγματος εφαρμογών
+        function openApp(name, url) {
+            document.getElementById('appTitle').innerText = name;
+            document.getElementById('appFrame').src = url;
+            document.getElementById('appWindow').style.display = 'flex';
+        }
+
+        // Λειτουργία κλεισίματος
+        function closeApp() {
+            document.getElementById('appWindow').style.display = 'none';
+            document.getElementById('appFrame').src = '';
+        }
+    </script>
+</body>
+</html>
